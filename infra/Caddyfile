@@ -1,0 +1,12 @@
+{$DIRECCION::80} {
+    reverse_proxy appa:80 appb:80 {
+        lb_policy round_robin
+        health_uri /salud.php
+        health_interval 10s
+        health_timeout 3s
+        fail_duration 10s
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+    log
+}

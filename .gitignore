@@ -1,0 +1,14 @@
+config/conexion.php
+config/correo.php
+uploads/productos/*
+!uploads/productos/.htaccess
+*.log
+
+.env
+.env.*
+!.env.example
+*.sql.gz
+respaldos/
+
+*.sql
+!database/*.sql

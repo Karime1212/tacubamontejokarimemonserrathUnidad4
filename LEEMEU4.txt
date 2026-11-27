@@ -1,0 +1,6 @@
+Esta copia incluye la alternativa gratuita sin tarjeta.
+Comienza en LEEMEGRATIS.txt.
+Para nube: NUBEU4.md y DOMINIO.md.
+Para el repositorio: GITHUB.md.
+Para pruebas y documento: PRUEBASGRATIS.md.
+La carpeta local donde ya ejecutas los cuatro contenedores permanece aparte.

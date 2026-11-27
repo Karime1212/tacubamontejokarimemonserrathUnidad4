@@ -1,0 +1,92 @@
+name: dulcegratislocal
+x-aplicacion: &aplicacion
+  build: .
+  image: dulcegratislocal:local
+  restart: unless-stopped
+  environment: &entorno
+    DB_HOST: base
+    DB_PORT: "3306"
+    DB_NAME: db_crud_pdo
+    DB_USER: dulce
+    DB_PASSWORD: ${DB_PASSWORD:?Configura DB_PASSWORD en .env}
+    PROXY_IP: 172.30.86.10
+  depends_on:
+    base:
+      condition: service_healthy
+  volumes:
+    - fotos:/var/www/html/uploads/productos
+    - sesiones:/sesiones
+  healthcheck:
+    test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/salud.php') === false ? 1 : 0);"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
+    start_period: 20s
+services:
+  base:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: db_crud_pdo
+      MYSQL_USER: dulce
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Configura DB_PASSWORD en .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Configura DB_ROOT_PASSWORD en .env}
+    volumes:
+      - datos:/var/lib/mysql
+      - ./database/postres.sql:/docker-entrypoint-initdb.d/postres.sql:ro
+    networks:
+      privada:
+        ipv4_address: 172.30.86.13
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u $$MYSQL_USER -D db_crud_pdo -e 'SELECT COUNT(*) FROM dulceproductos' >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+  appa:
+    <<: *aplicacion
+    environment:
+      <<: *entorno
+      APP_INSTANCE: appa
+    networks:
+      privada:
+        ipv4_address: 172.30.86.11
+  appb:
+    <<: *aplicacion
+    environment:
+      <<: *entorno
+      APP_INSTANCE: appb
+    networks:
+      privada:
+        ipv4_address: 172.30.86.12
+  puerta:
+    image: caddy:2.10
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-8086}:80"
+      - "${HTTPS_PORT:-8444}:443"
+    environment:
+      DIRECCION: ${DIRECCION:-:80}
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+      - caddyconfig:/config
+    depends_on:
+      appa:
+        condition: service_healthy
+      appb:
+        condition: service_healthy
+    networks:
+      privada:
+        ipv4_address: 172.30.86.10
+networks:
+  privada:
+    ipam:
+      config:
+        - subnet: 172.30.86.0/24
+volumes:
+  datos:
+  fotos:
+  sesiones:
+  certificados:
+  caddyconfig:

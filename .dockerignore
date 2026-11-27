@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+!.env.example
+config/conexion.php
+config/correo.php
+*.zip
+*.log
+*.pdf
+*.docx
+docs
+tests
