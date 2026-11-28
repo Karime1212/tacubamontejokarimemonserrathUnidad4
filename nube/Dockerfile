@@ -1,7 +1,8 @@
 FROM caddy:2.10 AS caddy
+RUN mkdir /salida && cat /usr/bin/caddy > /salida/caddy && chmod 755 /salida/caddy
 FROM php:8.2-apache-bookworm
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates supervisor libpng-dev libjpeg62-turbo-dev libfreetype6-dev libwebp-dev && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp && docker-php-ext-install -j$(nproc) pdo_mysql gd && rm -rf /var/lib/apt/lists/*
-COPY --from=caddy /usr/bin/caddy /usr/local/bin/caddy
+COPY --from=caddy /salida/caddy /usr/local/bin/caddy
 COPY . /var/www/html/
 COPY infra/apache.conf /etc/apache2/conf-available/dulce.conf
 COPY infra/php.ini /usr/local/etc/php/conf.d/dulce.ini
